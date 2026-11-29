@@ -2,6 +2,7 @@ import { api } from '@/lib/api'
 import { SITE_URL } from '@/lib/config'
 import { isDuplicateBrandPath } from '@/lib/dupes'
 import { mainPaths } from '@/lib/sitemap-main'
+import { guideUrls } from '@/lib/sitemap-guides'
 import { PHONE_BATCHES_LIVE, PHONE_BATCH_SIZE } from '@/lib/sitemap-config'
 import { collect, entryToUrl, notFound, serve } from '@/lib/sitemap-xml'
 
@@ -24,6 +25,8 @@ export async function GET(_req: Request, { params }: { params: Promise<{ name: s
       return page.entries.filter(e => !inMain.has(e.path) && !isDuplicateBrandPath(e.path)).map(toUrl)
     })
   }
+
+  if (name === 'guides.xml') return serve(async () => guideUrls(base))
 
   if (name === 'brands.xml') {
     return serve(async () => {
