@@ -110,7 +110,7 @@ export function BrandsRow({ brands }: { brands: HomeBrandItem[] }) {
         {unique.slice(0, 10).map(b => (
           <li key={b.brand_slug}>
             <Link href={b.path} prefetch={false} className="home-brand brand-host">
-              <BrandMark slug={b.brand_slug} name={b.brand} size={28} />
+              <BrandMark slug={b.brand_slug} name={b.brand} size={24} />
               <span className="home-brand-name">
                 {b.brand}
                 <sup>{b.phone_count}</sup>
@@ -175,7 +175,8 @@ export const HOME_CSS = `
   .home-brand { display: inline-flex; align-items: center; gap: 14px; font-family: var(--font-serif); font-weight: 600; font-stretch: 85%; font-size: clamp(28px, 3.2vw, 44px); line-height: 1.1; letter-spacing: -0.035em; color: var(--text-1); }
   .home-brand sup { margin-left: 6px; font-family: var(--font-sans); font-size: 14px; font-weight: 500; letter-spacing: 0; color: var(--text-3); font-variant-numeric: tabular-nums; vertical-align: top; position: relative; top: 0.6em; }
   .home-brand:hover .home-brand-name { text-decoration: underline; text-decoration-thickness: 4px; text-underline-offset: 8px; }
-  .home-brand .brand-mark { max-width: 112px !important; }
+  .home-brand { --bm: clamp(22px, 2.4vw, 32px); }
+  .home-brand .brand-mark { height: var(--bm) !important; width: calc(var(--bm) * 3.6) !important; max-width: none !important; object-position: left center; }
 
   .home-tradein-band { margin-top: 120px; border-top: 2px solid var(--text-1); color: var(--text-1); }
   .home-tradein { display: grid; grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr); gap: 48px; align-items: end; padding-top: 72px; padding-bottom: 96px; }
