@@ -60,6 +60,10 @@ export const GUIDE_CSS = `
 .gd-toc a { font-size: 14px; line-height: 1.4; color: var(--text-2); }
 .gd-toc a:hover { color: var(--text-1); text-decoration: underline; text-underline-offset: 3px; }
 .gd-col { min-width: 0; }
+.gd-fig { margin: 0 0 40px; }
+.gd-fig img { display: block; width: 100%; height: auto; aspect-ratio: 1200 / 630; object-fit: cover; border-radius: 14px; background: var(--surface); }
+.gd-fig figcaption { margin-top: 10px; font-size: 13px; color: var(--text-2); }
+.gd-fig figcaption a { text-decoration: underline; text-underline-offset: 3px; }
 .gd-short { padding-top: 20px; border-top: 3px solid var(--text-1); margin-bottom: 56px; }
 .gd-short h2 { margin: 0 0 16px; font-family: var(--font-serif); font-weight: 600; font-stretch: 90%; font-size: 26px; line-height: 1.1; letter-spacing: -0.03em; }
 .gd-short ul { list-style: none; margin: 0; padding: 0; display: grid; gap: 12px; }
