@@ -100,7 +100,7 @@ async function RankingBlock({ block }: { block: Extract<GuideBlock, { t: 'rankin
   return (
     <LiveCard
       title={block.title}
-      note={block.note}
+      note={(block as { note?: string }).note}
       phones={phones}
       href={data.path}
       hrefLabel="See the full ranking"
