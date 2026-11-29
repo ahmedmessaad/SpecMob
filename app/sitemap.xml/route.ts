@@ -13,6 +13,7 @@ export const GET = () =>
 
     return [
       { loc: `${base}/sitemap-main.xml` },
+      { loc: `${base}/sitemaps/guides.xml` },
       { loc: `${base}/sitemaps/brands.xml` },
       { loc: `${base}/sitemaps/compares.xml` },
       ...Array.from({ length: batches }, (_, i) => ({ loc: `${base}/sitemaps/phones-${i + 1}.xml` })),
