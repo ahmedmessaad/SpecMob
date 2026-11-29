@@ -10,6 +10,7 @@ import { FIELD_BY_TIER } from '@/app/components/dial/field'
 import { ROUTES, SITE_NAME, SITE_URL } from '@/lib/config'
 import { GUIDE_ROUTES } from '@/lib/guides/routes'
 import { GUIDES, getGuide, plain, readMinutes } from '@/lib/guides'
+import { guideImage } from '@/lib/guides/images'
 import { buildMetadata } from '@/lib/seo'
 import { TEAM } from '@/lib/team'
 
@@ -28,6 +29,8 @@ export async function generateMetadata({ params }: { params: Promise<{ slug: str
     description: guide.description,
     path: GUIDE_ROUTES.article(guide.slug),
     type: 'article',
+    image: guideImage(guide.slug)?.src,
+    imageAlt: guideImage(guide.slug)?.alt,
   })
 }
 
@@ -40,6 +43,7 @@ export default async function GuidePage({ params }: { params: Promise<{ slug: st
   if (!guide) notFound()
 
   const author = TEAM[0]
+  const image = guideImage(guide.slug)
   const url = `${SITE_URL}${GUIDE_ROUTES.article(guide.slug)}`
   const toc = guide.blocks.flatMap(b => (b.t === 'h2' ? [{ id: b.id, label: b.text }] : []))
   const related = guide.related.map(getGuide).filter((g): g is NonNullable<typeof g> => g !== null)
@@ -50,6 +54,7 @@ export default async function GuidePage({ params }: { params: Promise<{ slug: st
       '@type': 'Article',
       headline: guide.title,
       description: guide.description,
+      ...(image ? { image: [`${SITE_URL}${image.src}`] } : {}),
       mainEntityOfPage: url,
       datePublished: guide.published,
       dateModified: guide.updated,
@@ -99,6 +104,14 @@ export default async function GuidePage({ params }: { params: Promise<{ slug: st
         </nav>
 
         <article className="gd-col">
+          {image && (
+            <figure className="gd-fig">
+              <img src={image.src} alt={image.alt} width={image.width} height={image.height} fetchPriority="high" decoding="async" />
+              <figcaption>
+                Photo by <a href={image.photographerUrl} target="_blank" rel="noopener noreferrer">{image.photographer}</a> on <a href={image.sourceUrl} target="_blank" rel="noopener noreferrer">Unsplash</a>
+              </figcaption>
+            </figure>
+          )}
           <section className="gd-short" aria-label="Key points">
             <h2>In short</h2>
             <ul>
