@@ -298,39 +298,26 @@ function ResultCard({
     </div>
   )
 
-  if (isBest) {
-    return (
-      <article className="rc rc-best">
-        <div className="rc-stage">
-          <span className="rc-floor" aria-hidden="true" />
-          <div className="rc-photo">
-            {phone.main_image_url
-              ? <img src={phone.main_image_url} alt={phone.display_name} />
-              : <Smartphone size={48} color={c.borderHover} strokeWidth={1} />}
-          </div>
-        </div>
-        <div className="rc-body">
-          <p className="rc-label"><i />Best match</p>
-          <h3 className="rc-name">{phone.display_name}</h3>
-          {meta}
-          {copy}
-          {foot}
-        </div>
-      </article>
-    )
-  }
+  const thumb = (size: number) => (
+    <div className="rc-img">
+      {phone.main_image_url
+        ? <img src={phone.main_image_url} alt={phone.display_name} loading={isBest ? undefined : 'lazy'} decoding="async" />
+        : <Smartphone size={size} color={c.borderHover} strokeWidth={1} />}
+    </div>
+  )
 
   return (
-    <article className="rc rc-row">
-      <span className="rc-rank" aria-label={`Rank ${rank}`}>{rank}</span>
-      <div className="rc-img">
-        {phone.main_image_url
-          ? <img src={phone.main_image_url} alt={phone.display_name} loading="lazy" />
-          : <Smartphone size={24} color={c.borderHover} strokeWidth={1} />}
-      </div>
-      <div className="rc-main">
-        <h3 className="rc-name">{phone.display_name}</h3>
-        {meta}
+    <article className={`rc ${isBest ? 'rc-best' : 'rc-row'}`}>
+      <header className="rc-head">
+        {!isBest && <span className="rc-rank" aria-label={`Rank ${rank}`}>{rank}</span>}
+        {thumb(isBest ? 40 : 24)}
+        <div className="rc-id">
+          {isBest && <p className="rc-label"><i />Best match</p>}
+          <h3 className="rc-name">{phone.display_name}</h3>
+          {meta}
+        </div>
+      </header>
+      <div className="rc-body">
         {copy}
         {foot}
       </div>
@@ -886,20 +873,20 @@ function PickPageContent() {
         .pk-skel { background: var(--skeleton); animation: pk-pulse 1.4s ease-in-out infinite; }
         @keyframes pk-pulse { 0%, 100% { opacity: 1 } 50% { opacity: .55 } }
 
-        .rc-best { display: grid; grid-template-columns: 200px minmax(0, 1fr); gap: 32px; margin: 40px 0 0; padding-bottom: 40px; border-bottom: 3px solid var(--text-1); }
-        .rc-stage { position: relative; min-height: 280px; border-radius: 28px; background: var(--surface); border: 1px solid var(--border); }
-        .rc-floor { position: absolute; left: 50%; bottom: 20px; width: 50%; height: 14px; border-radius: 50%; background: rgba(18,18,18, .24); filter: blur(8px); transform: translateX(-50%); }
-        .rc-photo { position: absolute; left: 50%; bottom: 24px; width: 70%; height: calc(100% + 28px); transform: translateX(-50%); display: flex; align-items: flex-end; justify-content: center; }
-        .rc-photo img { width: 100%; height: 100%; object-fit: contain; object-position: center bottom; filter: drop-shadow(0 18px 14px rgba(18,18,18, .26)); }
-        .rc-body { min-width: 0; display: flex; flex-direction: column; }
+        .rc-best { margin: 40px 0 0; padding-bottom: 40px; border-bottom: 3px solid var(--text-1); }
+        .rc-head { display: grid; grid-template-columns: auto minmax(0, 1fr); align-items: center; gap: 20px; }
+        .rc-id { min-width: 0; }
+        .rc-body { min-width: 0; }
         .rc-label { display: flex; align-items: center; gap: 8px; margin: 0 0 8px; font-size: 14px; line-height: 20px; font-weight: 700; color: var(--text-1); }
         .rc-label i { width: 8px; height: 8px; border-radius: 50%; background: var(--text-1); }
 
-        .rc-row { display: grid; grid-template-columns: 32px 72px minmax(0, 1fr); gap: 20px; padding: 28px 0; border-bottom: 1px solid var(--border-hover); }
+        .rc-row { padding: 28px 0; border-bottom: 1px solid var(--border-hover); }
+        .rc-row .rc-head { grid-template-columns: 32px auto minmax(0, 1fr); }
         .rc-rank { font-family: var(--font-serif); font-weight: 700; font-size: 28px; line-height: 1; color: var(--text-3); font-variant-numeric: tabular-nums; }
-        .rc-img { width: 72px; height: 72px; display: flex; align-items: center; justify-content: center; background: var(--surface); border-radius: 20px; }
-        .rc-img img { width: 100%; height: 100%; object-fit: contain; padding: 8px; }
-        .rc-main { min-width: 0; }
+        .rc-img { flex-shrink: 0; width: 72px; height: 72px; display: flex; align-items: center; justify-content: center; overflow: hidden; background: var(--surface); border-radius: 20px; }
+        .rc-img img { display: block; width: 100%; height: 100%; object-fit: contain; padding: 8px; mix-blend-mode: multiply; }
+        .rc-best .rc-img { width: 128px; height: 128px; border-radius: 28px; }
+        .rc-best .rc-img img { padding: 12px; }
         .rc-name { font-family: var(--font-serif); font-weight: 600; font-stretch: 90%; font-size: 26px; line-height: 1.05; letter-spacing: -0.03em; color: var(--text-1); margin: 0 0 8px; overflow-wrap: anywhere; }
         .rc-best .rc-name { font-size: clamp(32px, 3.4vw, 44px); line-height: 1; letter-spacing: -0.035em; }
         .rc-meta { display: flex; align-items: center; flex-wrap: wrap; gap: 4px 16px; font-size: 14px; line-height: 20px; color: var(--text-2); }
@@ -909,7 +896,6 @@ function PickPageContent() {
         .rc-trade { margin: 8px 0 0; font-size: 15px; line-height: 1.55; color: var(--text-2); max-width: 56ch; }
         .rc-trade span { margin-right: 8px; font-weight: 700; color: var(--text-1); }
         .rc-foot { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: 16px; margin-top: 24px; }
-        .rc-best .rc-foot { margin-top: auto; padding-top: 24px; }
         .rc-price { display: flex; flex-direction: column; gap: 4px; min-width: 0; }
         .rc-price span { font-family: var(--font-serif); font-weight: 700; font-size: 36px; line-height: 1; letter-spacing: -0.03em; color: var(--text-1); font-variant-numeric: tabular-nums; }
         .rc-price small { font-size: 13px; font-weight: 600; color: var(--orange); }
@@ -955,22 +941,21 @@ function PickPageContent() {
           .pk.is-compact .pk-edit { margin-top: 8px; }
           .pk.is-compact .pk-prio-sum { margin-top: 12px; }
           .pk.is-compact .pk-pane { padding-top: 24px; }
-          .rc-best { grid-template-columns: minmax(0, 1fr); }
-          .rc-stage { min-height: 260px; }
         }
         @media (max-width: 640px) {
           .pk-actions { position: fixed; left: 0; right: 0; max-width: none; margin: 0; padding: 12px 16px calc(12px + env(safe-area-inset-bottom, 0px)); background: var(--bg); border-top: 1px solid var(--border-hover); }
           .pk-next { flex: 1; min-width: 0; }
           .pk-compare-top { width: 100%; }
-                    .rc-row { grid-template-columns: 56px minmax(0, 1fr); gap: 16px; }
+          .rc-head, .rc-row .rc-head { grid-template-columns: auto minmax(0, 1fr); gap: 16px; }
           .rc-rank { display: none; }
-          .rc-img { width: 56px; height: 56px; }
+          .rc-img { width: 64px; height: 64px; border-radius: 16px; }
+          .rc-best .rc-img { width: 96px; height: 96px; border-radius: 22px; }
           .rc-foot { grid-template-columns: minmax(0, 1fr); gap: 16px; }
           .rc-actions .rc-btn { flex: 1; padding: 0 12px; }
           .pk-cols { grid-template-columns: minmax(0, 1fr); gap: 40px; }
           .pk-info { padding-top: 88px; padding-bottom: 88px; }
         }
-        @media (prefers-reduced-motion: reduce) { .pk-stage, .pk-skel { animation: none } .pk-field, .rc-stage, .pk-chip, .pk-prio, .rc-btn, }
+        @media (prefers-reduced-motion: reduce) { .pk-stage, .pk-skel { animation: none } .pk-field, .pk-chip, .pk-prio, .rc-btn { transition: none } }
       `}</style>
     </div>
   )
