@@ -96,7 +96,7 @@ If a task conflicts with a rule, stop and ask.
 ## 9. Ads and affiliate
 - Affiliate links are the primary income. Ads are temporary, one network at a
   time, behind AdSlot and AdCard, switched by a single config value.
-- Ads render only when NEXT_PUBLIC_ADS_ENABLED is true. Never on /support.
+- Ads render only when NEXT_PUBLIC_ADS_ENABLED is true. Never on /fund.
 - No ads to EEA, UK or Swiss visitors until a certified consent banner exists.
 - Do not add a second ad network on the same slot, and do not mix networks that
   require exclusivity.
