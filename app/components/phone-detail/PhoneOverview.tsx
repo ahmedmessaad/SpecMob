@@ -122,6 +122,8 @@ export function ReviewSection({
         )}
       </div>
 
+      <WhoShouldBuy phone={phone} />
+
       <div className="pp-review-grid">
         <p className="pp-lede">{reasoning}</p>
 
@@ -135,8 +137,6 @@ export function ReviewSection({
           </div>
         )}
       </div>
-
-      <WhoShouldBuy phone={phone} />
 
       {(analysis.strengths.length > 0 || weaknesses.length > 0) && (
         <div className="pp-two">

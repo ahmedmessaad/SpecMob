@@ -1,73 +1,39 @@
-import { formatPrice } from '@/lib/config'
 import { tierLabel } from '@/lib/tiers'
 import type { PhoneDetail } from '@/lib/types'
 
 function joinList(items: string[]): string {
   if (items.length <= 1) return items[0] ?? ''
-  return `${items.slice(0, -1).join(', ')} and ${items[items.length - 1]}`
+  const head = items.slice(0, -1).join(', ')
+  const link = items.some(i => i.includes(' and ')) ? ', plus' : ' and'
+  return `${head}${link} ${items[items.length - 1]}`
 }
 
-function worthAnswer(phone: PhoneDetail): string | null {
-  if (phone.overall_score == null) return null
-  const tier = tierLabel(phone.tier)
-  const score = `It has a Smart Score of ${phone.overall_score.toFixed(1)}/10${tier ? `, rated against other ${tier.toLowerCase()} phones` : ''}.`
-  return phone.insights?.summary ? `${score} ${phone.insights.summary}` : score
-}
-
-/** "Who should buy" copy. Shown inside the review, above Strengths / Weaknesses. */
 export function WhoShouldBuy({ phone }: { phone: PhoneDetail }) {
   const bestFor = phone.insights?.best_for ?? []
   const notFor = phone.insights?.not_for_if ?? null
+  const score = phone.overall_score
+  const tier = tierLabel(phone.tier)
 
-  if (!bestFor.length && !notFor) return null
+  if (!bestFor.length && !notFor && score == null) return null
 
   return (
-    <div className="pp-who" style={{ margin: '32px 0 8px' }}>
-      <h3 className="pp-h2 is-sm">Who should buy the {phone.name}</h3>
-      {bestFor.length > 0 && <p className="pp-lede">Choose it if you want {joinList(bestFor)}.</p>}
-      {notFor && <p className="pp-lede" style={{ marginTop: 10 }}>Skip it if {notFor}.</p>}
+    <div style={{ marginBottom: 32 }}>
+      <h3 className="pp-h2 is-sm">Is the {phone.display_name} worth buying?</h3>
+      <p className="pp-lede">
+        {bestFor.length > 0 && `Choose it if you want ${joinList(bestFor)}. `}
+        {notFor && `Skip it if ${notFor}. `}
+        {score != null && `It has a Smart Score of ${score.toFixed(1)}/10${tier ? `, rated against other ${tier.toLowerCase()} phones` : ''}.`}
+      </p>
     </div>
   )
 }
 
-/** True when ReviewSection shows the full review (and so renders WhoShouldBuy itself). */
-export function reviewShowsWho(phone: PhoneDetail): boolean {
-  return !!(phone.analysis && phone.analysis.reasoning?.trim())
-}
-
+/** Fallback for phones without a written review; ReviewSection renders WhoShouldBuy otherwise. */
 export default function PhoneFit({ phone }: { phone: PhoneDetail }) {
-  const bestFor = phone.insights?.best_for ?? []
-  const notFor = phone.insights?.not_for_if ?? null
-  const whoInReview = reviewShowsWho(phone)
-
-  const answers = [
-    { q: `Is the ${phone.display_name} worth buying?`, a: worthAnswer(phone) },
-  ].filter((x): x is { q: string; a: string } => !!x.a)
-
-  const showWho = !whoInReview && (bestFor.length > 0 || !!notFor)
-
-  if (!showWho && !answers.length) return null
-
+  if (phone.analysis?.reasoning?.trim()) return null
   return (
-    <section className="pp-sec" aria-label={`Questions about the ${phone.display_name}`}>
-      {showWho && (
-        <>
-          <h2 className="pp-h2 is-sm">Who should buy the {phone.name}</h2>
-          {bestFor.length > 0 && <p className="pp-lede">Choose it if you want {joinList(bestFor)}.</p>}
-          {notFor && <p className="pp-lede" style={{ marginTop: 10 }}>Skip it if {notFor}.</p>}
-        </>
-      )}
-
-      {answers.length > 0 && (
-        <div style={{ marginTop: showWho ? 32 : 0 }}>
-          {answers.map(({ q, a }) => (
-            <div key={q} style={{ marginBottom: 18 }}>
-              <h3 className="pp-label">{q}</h3>
-              <p className="pp-lede">{a}</p>
-            </div>
-          ))}
-        </div>
-      )}
+    <section className="pp-sec">
+      <WhoShouldBuy phone={phone} />
     </section>
   )
 }
