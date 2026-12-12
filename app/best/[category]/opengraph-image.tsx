@@ -4,7 +4,6 @@ import { readFile } from 'node:fs/promises'
 import { join } from 'node:path'
 import known from '@/lib/known-slugs.json'
 import { getCategory } from '@/lib/api'
-import { SITE_URL } from '@/lib/config'
 import { paletteFor } from '@/app/components/category/categoryVisuals'
 
 
@@ -79,16 +78,10 @@ async function loadFonts() {
   ]
 }
 
+// Read from disk, not from the live site (see lib/og/shared.tsx).
 async function homepageOgFallback() {
-  const res = await fetch(`${SITE_URL}/og-image.png`)
-
-  if (!res.ok) {
-    throw new Error(`Failed to load homepage OG image: ${res.status}`)
-  }
-
-  return new Response(await res.arrayBuffer(), {
-    headers: { 'content-type': 'image/png' },
-  })
+  const bytes = await readFile(join(process.cwd(), 'public/og-image.png'))
+  return new Response(new Uint8Array(bytes), { headers: { 'content-type': 'image/png' } })
 }
 
 function Wordmark() {

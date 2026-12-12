@@ -34,7 +34,10 @@ export const alt = 'Phone specs and price on Specmob'
 
 // Social crawlers give up after a few seconds, so don't wait for the API's
 // default 45s timeout (+ cold-start retry) when rendering a card.
-const PHONE_FETCH_TIMEOUT_MS = 6_000
+// During `next build` the API is hit by many cards at once. Allow a cold start, and retry the
+// rate limit (429) and server errors below instead of baking a fallback card into the build.
+const PHONE_FETCH_TIMEOUT_MS = process.env.NEXT_PHASE === 'phase-production-build' ? 30_000 : 6_000
+const PHONE_FETCH_ATTEMPTS = 4
 
 /** Fields this card reads. Numerics can arrive as numbers or "799.00" strings. */
 type OgPhone = {
@@ -54,17 +57,21 @@ type OgPhone = {
  * homepage image instead of caching a broken card.
  */
 async function loadPhone(brand: string, model: string): Promise<OgPhone | null> {
-  try {
-    const phone = await api.phones.bySlug(
-      brand,
-      model,
-      undefined,
-      AbortSignal.timeout(PHONE_FETCH_TIMEOUT_MS)
-    )
-    return phone as unknown as OgPhone
-  } catch (err) {
-    if (err instanceof APIError && err.isNotFound) return null
-    throw err
+  for (let attempt = 1; ; attempt++) {
+    try {
+      const phone = await api.phones.bySlug(
+        brand,
+        model,
+        undefined,
+        AbortSignal.timeout(PHONE_FETCH_TIMEOUT_MS)
+      )
+      return phone as unknown as OgPhone
+    } catch (err) {
+      if (err instanceof APIError && err.isNotFound) return null
+      const retryable = err instanceof APIError && (err.isRateLimit || err.isServerError)
+      if (!retryable || attempt >= PHONE_FETCH_ATTEMPTS) throw err
+      await new Promise(resolve => setTimeout(resolve, 2_000 * attempt))
+    }
   }
 }
 

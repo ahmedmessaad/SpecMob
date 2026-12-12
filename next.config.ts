@@ -5,6 +5,8 @@ const NOINDEX = { key: 'X-Robots-Tag', value: 'noindex' }
 
 const nextConfig: NextConfig = {
   eslint: { ignoreDuringBuilds: true },
+  // Build-time API calls (one per phone card) hit the free API's rate limit at the default of 8.
+  experimental: { staticGenerationMaxConcurrency: 3 },
   // The card routes read their fonts from disk if they ever render at runtime (see lib/og/shared.tsx).
   outputFileTracingIncludes: {
     '/brand/[brand]/[model]/opengraph-image': ['./lib/og/fonts/*.ttf'],

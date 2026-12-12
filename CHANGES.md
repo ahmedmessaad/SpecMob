@@ -1,3 +1,9 @@
+## Build fix: OG cards no longer fail the deploy
+- Phone photos are fetched with `cache: 'force-cache'`. `no-store` made the card routes dynamic, so they could not be prerendered.
+- The homepage fallback card is read from `public/og-image.png` on disk. It used to fetch the live site, which failed during the build and stopped the deploy.
+- Phone lookups retry on rate limits (429) and server errors, with a longer timeout during `next build`.
+- Build concurrency lowered to 3 so the free API is not flooded by one card per phone.
+
 ## Per-URL OG cards, and keeping non-pages out of search
 - OG cards are back for phones, compare pairs and top categories. Each is prerendered at build (Node runtime), so visitors and crawlers never trigger a render for a real URL. Unknown URLs 404.
 - OG cards and any URL with a query string send `X-Robots-Tag: noindex`. Query variants such as /pick?budget=500 still work for people, but are not indexed. Their canonical is the clean path.

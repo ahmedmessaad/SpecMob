@@ -209,10 +209,11 @@ export type FetchedImage = { uri: string; width: number; height: number }
 
 const IMAGE_FETCH_TIMEOUT_MS = 8_000
 
+// Read from disk, not from the live site. A build that fetches its own site fails whenever the
+// site is down, and a failed fallback fails the whole build.
 export async function homepageOgFallback() {
-  const res = await fetch(`${SITE_URL}/og-image.png`)
-  if (!res.ok) throw new Error(`Failed to load homepage OG image: ${res.status}`)
-  return new Response(await res.arrayBuffer(), { headers: { 'content-type': 'image/png' } })
+  const bytes = await readFile(join(process.cwd(), 'public/og-image.png'))
+  return new Response(new Uint8Array(bytes), { headers: { 'content-type': 'image/png' } })
 }
 
 function uint8ArrayToBase64(bytes: Uint8Array): string {
@@ -311,7 +312,8 @@ export async function fetchImageDataUri(
   const timeoutId = setTimeout(() => controller.abort(), IMAGE_FETCH_TIMEOUT_MS)
 
   try {
-    const res = await fetch(target, { signal: controller.signal, cache: 'no-store' })
+    // force-cache keeps the card static at build. no-store makes Next treat it as dynamic.
+    const res = await fetch(target, { signal: controller.signal, cache: 'force-cache' })
     if (!res.ok) return null
 
     const type = res.headers.get('content-type') || 'image/jpeg'
